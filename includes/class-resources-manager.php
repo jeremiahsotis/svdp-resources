@@ -298,6 +298,62 @@ class Resources_Manager {
         return implode(' AND ', $where);
     }
 
+
+    /**
+     * Return available narrow-filter facet values for the current result set.
+     *
+     * @param array $filters
+     * @return array
+     */
+    public static function get_resource_filter_facets($filters = array()) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'resources';
+
+        $facet_filters = $filters;
+        unset($facet_filters['page'], $facet_filters['per_page']);
+
+        $where_values = array();
+        $where_clause = self::build_where_clause($facet_filters, $where_values);
+        $sql = "SELECT services_offered, target_population, provider_type FROM $table_name WHERE $where_clause";
+        $query = !empty($where_values) ? $wpdb->prepare($sql, $where_values) : $sql;
+        $rows = $wpdb->get_results($query, ARRAY_A);
+
+        $services = array();
+        $populations = array();
+        $provider_types = array();
+
+        foreach ($rows ? $rows : array() as $row) {
+            $service_slugs = Resource_Taxonomy::normalize_services_offered_slugs(
+                Resource_Taxonomy::parse_pipe_slugs(isset($row['services_offered']) ? $row['services_offered'] : '')
+            );
+            foreach ($service_slugs as $slug) {
+                if ($slug !== '') {
+                    $services[$slug] = $slug;
+                }
+            }
+
+            $target_population = isset($row['target_population']) ? strtolower(trim((string) $row['target_population'])) : '';
+            if ($target_population !== '') {
+                foreach (Resource_Taxonomy::normalize_population_filters(array($target_population)) as $population) {
+                    if ($population !== '') {
+                        $populations[$population] = $population;
+                    }
+                }
+            }
+
+            $provider_slug = isset($row['provider_type']) ? Resource_Taxonomy::normalize_provider_type_slug($row['provider_type']) : '';
+            if ($provider_slug !== '') {
+                $provider_types[$provider_slug] = $provider_slug;
+            }
+        }
+
+        return array(
+            'services_offered' => array_values($services),
+            'population' => array_values($populations),
+            'provider_type' => array_values($provider_types)
+        );
+    }
+
     /**
      * Build cache key for page-1 pagination result.
      *

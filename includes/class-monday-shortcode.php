@@ -104,6 +104,7 @@ class Monday_Resources_Shortcode {
         $items = isset($result['items']) ? $result['items'] : array();
         $total_count = isset($result['total_count']) ? (int) $result['total_count'] : 0;
         $has_more = (self::DEFAULT_PER_PAGE < $total_count);
+        $initial_facets = Resources_Manager::get_resource_filter_facets($filters);
         $allow_inline_edit = self::current_user_can_inline_edit();
 
         $service_area_terms = Resource_Taxonomy::get_service_area_terms();
@@ -987,7 +988,7 @@ class Monday_Resources_Shortcode {
             }
         </style>
 
-        <div class="resources-container" id="svdp-resources-directory" data-prefilters="<?php echo esc_attr(wp_json_encode($prefilters)); ?>">
+        <div class="resources-container" id="svdp-resources-directory" data-prefilters="<?php echo esc_attr(wp_json_encode($prefilters)); ?>" data-initial-facets="<?php echo esc_attr(wp_json_encode($initial_facets)); ?>">
             <h2 class="directory-title">Find Help For Someone</h2>
 
             <button class="submit-resource-btn" onclick="openSubmitResourceModal()">Submit a New Resource</button>
@@ -1031,6 +1032,64 @@ class Monday_Resources_Shortcode {
                 </button>
             </div>
 
+            <div class="narrow-sheet" id="narrow-sheet" aria-hidden="true">
+                <div class="narrow-sheet-panel" role="dialog" aria-label="Narrow results">
+                    <div class="narrow-sheet-header">
+                        <h3 class="narrow-sheet-title">Narrow Results</h3>
+                        <button type="button" class="sheet-close-btn" id="narrow-sheet-close">Close</button>
+                    </div>
+
+                    <div class="sheet-section">
+                        <h4>Services Offered</h4>
+                        <input type="text" class="sheet-search" id="services-offered-search" placeholder="Search services offered...">
+                        <div class="sheet-option-list" id="services-offered-options">
+                            <?php foreach ($services_offered_terms as $slug => $label): ?>
+                                <label class="sheet-option" data-filter-text="<?php echo esc_attr(strtolower($label)); ?>" data-facet-value="<?php echo esc_attr($slug); ?>">
+                                    <input type="checkbox" value="<?php echo esc_attr($slug); ?>" class="services-offered-input">
+                                    <span><?php echo esc_html($label); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="sheet-section">
+                        <h4>Target Population</h4>
+                        <input type="text" class="sheet-search" id="population-search" placeholder="Search population...">
+                        <div class="sheet-option-list" id="population-options">
+                            <?php foreach ($population_terms as $population): ?>
+                                <label class="sheet-option" data-filter-text="<?php echo esc_attr(strtolower($population)); ?>" data-facet-value="<?php echo esc_attr(strtolower($population)); ?>">
+                                    <input type="checkbox" value="<?php echo esc_attr($population); ?>" class="population-input">
+                                    <span><?php echo esc_html($population); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="sheet-section">
+                        <button type="button" class="sheet-provider-toggle" id="provider-type-toggle">System Type (rare)</button>
+                        <div class="sheet-provider-content" id="provider-type-content">
+                            <div class="sheet-option-list">
+                                <label class="sheet-option">
+                                    <input type="radio" name="provider_type" value="" class="provider-type-input" checked>
+                                    <span>Any System Type</span>
+                                </label>
+                                <?php foreach ($provider_type_terms as $slug => $label): ?>
+                                    <label class="sheet-option" data-facet-value="<?php echo esc_attr($slug); ?>">
+                                        <input type="radio" name="provider_type" value="<?php echo esc_attr($slug); ?>" class="provider-type-input">
+                                        <span><?php echo esc_html($label); ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sheet-actions">
+                        <button type="button" class="sheet-clear-btn" id="narrow-clear-btn">Clear</button>
+                        <button type="button" class="sheet-apply-btn" id="narrow-apply-btn">Apply</button>
+                    </div>
+                </div>
+            </div>
+
             <?php if ($show_snapshot_actions): ?>
                 <div class="snapshot-actions-panel" id="snapshot-actions-panel">
                     <h3>Share This Resource List</h3>
@@ -1054,63 +1113,6 @@ class Monday_Resources_Shortcode {
                 </div>
             <?php endif; ?>
 
-            <div class="narrow-sheet" id="narrow-sheet" aria-hidden="true">
-                <div class="narrow-sheet-panel" role="dialog" aria-label="Narrow results">
-                    <div class="narrow-sheet-header">
-                        <h3 class="narrow-sheet-title">Narrow Results</h3>
-                        <button type="button" class="sheet-close-btn" id="narrow-sheet-close">Close</button>
-                    </div>
-
-                    <div class="sheet-section">
-                        <h4>Services Offered</h4>
-                        <input type="text" class="sheet-search" id="services-offered-search" placeholder="Search services offered...">
-                        <div class="sheet-option-list" id="services-offered-options">
-                            <?php foreach ($services_offered_terms as $slug => $label): ?>
-                                <label class="sheet-option" data-filter-text="<?php echo esc_attr(strtolower($label)); ?>">
-                                    <input type="checkbox" value="<?php echo esc_attr($slug); ?>" class="services-offered-input">
-                                    <span><?php echo esc_html($label); ?></span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-
-                    <div class="sheet-section">
-                        <h4>Target Population</h4>
-                        <input type="text" class="sheet-search" id="population-search" placeholder="Search population...">
-                        <div class="sheet-option-list" id="population-options">
-                            <?php foreach ($population_terms as $population): ?>
-                                <label class="sheet-option" data-filter-text="<?php echo esc_attr(strtolower($population)); ?>">
-                                    <input type="checkbox" value="<?php echo esc_attr($population); ?>" class="population-input">
-                                    <span><?php echo esc_html($population); ?></span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-
-                    <div class="sheet-section">
-                        <button type="button" class="sheet-provider-toggle" id="provider-type-toggle">System Type (rare)</button>
-                        <div class="sheet-provider-content" id="provider-type-content">
-                            <div class="sheet-option-list">
-                                <label class="sheet-option">
-                                    <input type="radio" name="provider_type" value="" class="provider-type-input" checked>
-                                    <span>Any System Type</span>
-                                </label>
-                                <?php foreach ($provider_type_terms as $slug => $label): ?>
-                                    <label class="sheet-option">
-                                        <input type="radio" name="provider_type" value="<?php echo esc_attr($slug); ?>" class="provider-type-input">
-                                        <span><?php echo esc_html($label); ?></span>
-                                    </label>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="sheet-actions">
-                        <button type="button" class="sheet-clear-btn" id="narrow-clear-btn">Clear</button>
-                        <button type="button" class="sheet-apply-btn" id="narrow-apply-btn">Apply</button>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <?php if ($show_inline_org_datalist): ?>
@@ -1558,7 +1560,8 @@ class Monday_Resources_Shortcode {
             'per_page' => $per_page,
             'visible_count' => $visible_count,
             'total_count' => $total_count,
-            'has_more' => $has_more
+            'has_more' => $has_more,
+            'facets' => Resources_Manager::get_resource_filter_facets($filters)
         ));
     }
 

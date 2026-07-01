@@ -117,6 +117,19 @@ window.onclick = function(event) {
         }
     }
 
+    function parseInitialFacets(container) {
+        const raw = container ? container.getAttribute('data-initial-facets') : '';
+        if (!raw) {
+            return null;
+        }
+
+        try {
+            return JSON.parse(raw);
+        } catch (error) {
+            return null;
+        }
+    }
+
     function filterSheetOptions(input, optionContainerSelector) {
         const query = (input.value || '').toLowerCase().trim();
         const options = document.querySelectorAll(optionContainerSelector + ' .sheet-option');
@@ -125,6 +138,33 @@ window.onclick = function(event) {
             const text = (option.getAttribute('data-filter-text') || '').toLowerCase();
             option.style.display = query === '' || text.indexOf(query) !== -1 ? 'flex' : 'none';
         });
+    }
+
+    function setAvailableFacetOptions(optionContainerSelector, availableValues) {
+        const available = new Set((Array.isArray(availableValues) ? availableValues : []).map(function(value) {
+            return String(value || '').toLowerCase();
+        }));
+        const options = document.querySelectorAll(optionContainerSelector + ' .sheet-option[data-facet-value]');
+
+        options.forEach(function(option) {
+            const input = option.querySelector('input');
+            const value = String(option.getAttribute('data-facet-value') || '').toLowerCase();
+            const isSelected = input && input.checked;
+            const isAvailable = available.has(value);
+
+            option.hidden = !isAvailable && !isSelected;
+            option.classList.toggle('is-unavailable-facet', !isAvailable && isSelected);
+        });
+    }
+
+    function updateAvailableFacets(facets) {
+        if (!facets) {
+            return;
+        }
+
+        setAvailableFacetOptions('#services-offered-options', facets.services_offered);
+        setAvailableFacetOptions('#population-options', facets.population);
+        setAvailableFacetOptions('#provider-type-content', facets.provider_type);
     }
 
     function getCheckedValues(selector) {
@@ -169,6 +209,8 @@ window.onclick = function(event) {
 
         let currentRequest = null;
         let currentRequestToken = 0;
+        let searchShouldHoldFocus = false;
+        let searchExitIntent = null;
 
         const tiles = document.querySelectorAll('.service-area-tile');
         const searchInput = document.getElementById('resource-search');
@@ -203,6 +245,8 @@ window.onclick = function(event) {
         const smsUnavailableMessage = 'Text sharing is unavailable until '
             + String(smsProviderLabel)
             + ' settings are configured.';
+
+        updateAvailableFacets(parseInitialFacets(directory));
 
         function setSnapshotMessage(message, type) {
             if (!snapshotMessage) {
@@ -731,7 +775,7 @@ window.onclick = function(event) {
         }
 
         function restoreSearchFocus(focusState) {
-            if (!searchInput || !focusState || document.activeElement === searchInput) {
+            if (!searchInput || !focusState || document.activeElement === searchInput || !searchShouldHoldFocus) {
                 return;
             }
 
@@ -740,7 +784,7 @@ window.onclick = function(event) {
             }
 
             window.requestAnimationFrame(function() {
-                if (!searchInput || document.activeElement === searchInput) {
+                if (!searchInput || document.activeElement === searchInput || !searchShouldHoldFocus) {
                     return;
                 }
 
@@ -828,8 +872,14 @@ window.onclick = function(event) {
 
         function performRequest(options) {
             const append = Boolean(options && options.append);
-            const preserveSearchFocus = !append && document.activeElement === searchInput;
-            const searchFocusState = preserveSearchFocus ? captureSearchFocusState() : null;
+            const preserveSearchFocus = !append && (document.activeElement === searchInput || searchShouldHoldFocus);
+            const searchFocusState = preserveSearchFocus
+                ? (captureSearchFocusState() || {
+                    value: searchInput ? searchInput.value : '',
+                    selectionStart: searchInput && typeof searchInput.value === 'string' ? searchInput.value.length : null,
+                    selectionEnd: searchInput && typeof searchInput.value === 'string' ? searchInput.value.length : null
+                })
+                : null;
             const requestToken = ++currentRequestToken;
 
             if (currentRequest && currentRequest.readyState !== 4) {
@@ -880,6 +930,7 @@ window.onclick = function(event) {
 
                     updateCounts(response.data);
                     updateLoadMoreVisibility(response.data);
+                    updateAvailableFacets(response.data.facets);
                 })
                 .always(function() {
                     if (requestToken !== currentRequestToken) {
@@ -929,6 +980,41 @@ window.onclick = function(event) {
         });
 
         if (searchInput) {
+            searchInput.addEventListener('focus', function() {
+                searchShouldHoldFocus = true;
+                searchExitIntent = null;
+            });
+
+            searchInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Tab') {
+                    searchExitIntent = 'tab';
+                    searchShouldHoldFocus = false;
+                }
+            });
+
+            searchInput.addEventListener('blur', function() {
+                if (!searchShouldHoldFocus || searchExitIntent) {
+                    return;
+                }
+
+                window.requestAnimationFrame(function() {
+                    if (searchShouldHoldFocus && document.activeElement === document.body) {
+                        restoreSearchFocus({
+                            value: searchInput.value,
+                            selectionStart: searchInput.value.length,
+                            selectionEnd: searchInput.value.length
+                        });
+                    }
+                });
+            });
+
+            document.addEventListener('pointerdown', function(event) {
+                if (event.target !== searchInput) {
+                    searchExitIntent = 'pointer';
+                    searchShouldHoldFocus = false;
+                }
+            }, true);
+
             searchInput.addEventListener('input', debouncedSearch);
         }
 
