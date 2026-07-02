@@ -136,23 +136,31 @@ window.onclick = function(event) {
 
         options.forEach(function(option) {
             const text = (option.getAttribute('data-filter-text') || '').toLowerCase();
-            option.style.display = query === '' || text.indexOf(query) !== -1 ? 'flex' : 'none';
+            const inputControl = option.querySelector('input');
+            const isSelected = inputControl && inputControl.checked;
+            const isUnavailable = option.getAttribute('data-facet-available') === '0' && !isSelected;
+            const matchesSearch = query === '' || text.indexOf(query) !== -1;
+
+            option.style.display = !isUnavailable && matchesSearch ? 'flex' : 'none';
         });
     }
 
     function setAvailableFacetOptions(optionContainerSelector, availableValues) {
         const available = new Set((Array.isArray(availableValues) ? availableValues : []).map(function(value) {
-            return String(value || '').toLowerCase();
+            return String(value || '').trim().toLowerCase();
         }));
+
         const options = document.querySelectorAll(optionContainerSelector + ' .sheet-option[data-facet-value]');
 
         options.forEach(function(option) {
             const input = option.querySelector('input');
-            const value = String(option.getAttribute('data-facet-value') || '').toLowerCase();
+            const value = String(option.getAttribute('data-facet-value') || '').trim().toLowerCase();
             const isSelected = input && input.checked;
             const isAvailable = available.has(value);
 
+            option.setAttribute('data-facet-available', isAvailable ? '1' : '0');
             option.hidden = !isAvailable && !isSelected;
+            option.style.display = isAvailable || isSelected ? '' : 'none';
             option.classList.toggle('is-unavailable-facet', !isAvailable && isSelected);
         });
     }
