@@ -1,16 +1,19 @@
 <?php
+
 /**
  * Shortcode Display Class
  */
 
-class Monday_Resources_Shortcode {
+class Monday_Resources_Shortcode
+{
 
     const DEFAULT_PER_PAGE = 25;
     private static $snapshot_actions_rendered = false;
     private static $resource_modals_rendered = false;
     private static $organization_datalist_rendered = false;
 
-    public function __construct() {
+    public function __construct()
+    {
         add_shortcode('monday_resources', array($this, 'display_resources'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_action('wp_ajax_filter_resources', array($this, 'filter_resources_ajax'));
@@ -20,7 +23,8 @@ class Monday_Resources_Shortcode {
     /**
      * Enqueue frontend scripts and styles.
      */
-    public function enqueue_scripts() {
+    public function enqueue_scripts()
+    {
         $post = get_post();
         if (!is_a($post, 'WP_Post') || !has_shortcode($post->post_content, 'monday_resources')) {
             return;
@@ -87,7 +91,8 @@ class Monday_Resources_Shortcode {
      * @param array $atts
      * @return string
      */
-    public function display_resources($atts) {
+    public function display_resources($atts)
+    {
         $atts = shortcode_atts(array(
             'geography' => '',
             'service_type' => ''
@@ -125,11 +130,12 @@ class Monday_Resources_Shortcode {
         }
 
         ob_start();
-        ?>
+?>
         <style>
             body {
                 overflow-x: hidden;
             }
+
             .resources-container {
                 --svdp-blue: #0073aa;
                 --svdp-blue-dark: #005f8f;
@@ -150,15 +156,18 @@ class Monday_Resources_Shortcode {
                 line-height: 1.45;
                 color: var(--resource-ink);
             }
+
             .resources-container * {
                 box-sizing: border-box;
                 max-width: 100%;
             }
+
             .directory-title {
                 margin: 0 0 16px;
                 font-size: 1.9em;
                 color: #1f2933;
             }
+
             .submit-resource-btn {
                 display: inline-block;
                 padding: 12px 24px;
@@ -173,10 +182,12 @@ class Monday_Resources_Shortcode {
                 font-size: 16px;
                 min-height: 44px;
             }
+
             .submit-resource-btn:hover {
                 background-color: #005177;
                 color: #fff;
             }
+
             .snapshot-actions-panel {
                 border: 1px solid #dbe1ea;
                 border-radius: 10px;
@@ -184,27 +195,32 @@ class Monday_Resources_Shortcode {
                 margin: 4px 0 16px;
                 background: #f8fbff;
             }
+
             .snapshot-actions-panel h3 {
                 margin: 0 0 8px;
                 font-size: 1.12rem;
                 color: #0f172a;
             }
+
             .snapshot-actions-help {
                 margin: 0 0 10px;
                 color: #4b5563;
                 font-size: 0.96rem;
             }
+
             .snapshot-actions-grid {
                 display: grid;
                 gap: 10px;
                 grid-template-columns: 1fr;
             }
+
             .snapshot-actions-grid label {
                 display: block;
                 font-weight: 600;
                 margin-bottom: 4px;
                 color: #1f2933;
             }
+
             .snapshot-actions-grid input {
                 width: 100%;
                 min-height: 44px;
@@ -213,11 +229,13 @@ class Monday_Resources_Shortcode {
                 padding: 10px 12px;
                 font-size: 16px;
             }
+
             .snapshot-action-buttons {
                 display: grid;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 8px;
             }
+
             .snapshot-action-btn {
                 min-height: 44px;
                 border-radius: 6px;
@@ -228,10 +246,12 @@ class Monday_Resources_Shortcode {
                 cursor: pointer;
                 font-size: 0.95rem;
             }
+
             .snapshot-action-btn.secondary {
                 background: #fff;
                 color: #005177;
             }
+
             .snapshot-action-btn.is-disabled,
             .snapshot-action-btn[disabled].is-disabled {
                 background: #f3f4f6;
@@ -239,24 +259,29 @@ class Monday_Resources_Shortcode {
                 border-color: #d1d5db;
                 cursor: not-allowed;
             }
+
             .snapshot-action-message {
                 margin-top: 8px;
                 font-size: 0.95rem;
                 color: #1f2933;
                 min-height: 1.2em;
             }
+
             .snapshot-action-message.error {
                 color: #b91c1c;
             }
+
             .snapshot-action-message.success {
                 color: #166534;
             }
+
             .service-area-tiles {
                 display: grid;
                 gap: 10px;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 margin-bottom: 18px;
             }
+
             .service-area-tile {
                 border: 2px solid #d2d6dc;
                 border-radius: 10px;
@@ -268,12 +293,14 @@ class Monday_Resources_Shortcode {
                 font-size: 1rem;
                 cursor: pointer;
             }
+
             .service-area-tile.is-selected {
                 border-color: #0073aa;
                 background: #e8f3fa;
                 color: #005177;
                 font-weight: 700;
             }
+
             .service-area-instructions {
                 margin: 4px 0 12px;
                 color: #1f2933;
@@ -281,6 +308,7 @@ class Monday_Resources_Shortcode {
                 font-weight: 700;
                 line-height: 1.35;
             }
+
             .service-area-tile:focus,
             .resources-search input:focus,
             .narrow-results-btn:focus,
@@ -288,6 +316,7 @@ class Monday_Resources_Shortcode {
                 outline: 3px solid rgba(0, 115, 170, 0.35);
                 outline-offset: 1px;
             }
+
             .resources-search {
                 margin: 22px 0 16px;
                 padding: 18px;
@@ -296,6 +325,7 @@ class Monday_Resources_Shortcode {
                 background: #f1f7fb;
                 box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
             }
+
             .resources-search label {
                 display: block;
                 margin-bottom: 10px;
@@ -304,6 +334,7 @@ class Monday_Resources_Shortcode {
                 font-weight: 800;
                 line-height: 1.3;
             }
+
             .resources-search input {
                 width: 100%;
                 max-width: none;
@@ -317,16 +348,19 @@ class Monday_Resources_Shortcode {
                 border-radius: 12px;
                 box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
             }
+
             .resources-search input::placeholder {
                 color: #4b5563;
                 opacity: 1;
                 font-weight: 500;
             }
+
             .resources-search input:focus {
                 border-color: #005f8f;
                 outline: 4px solid rgba(0, 115, 170, 0.28);
                 outline-offset: 2px;
             }
+
             .narrow-results-btn {
                 display: inline-flex;
                 align-items: center;
@@ -341,20 +375,24 @@ class Monday_Resources_Shortcode {
                 cursor: pointer;
                 margin-bottom: 16px;
             }
+
             .results-count {
                 margin: 10px 0;
                 color: #4b5563;
                 font-size: 1rem;
             }
+
             .filter-loading {
                 display: none;
                 margin: 0 0 12px;
                 color: #1f2933;
                 font-weight: 600;
             }
+
             .filter-loading.is-visible {
                 display: block;
             }
+
             .resources-grid {
                 display: grid;
                 grid-template-columns: 1fr;
@@ -363,31 +401,37 @@ class Monday_Resources_Shortcode {
                 justify-content: stretch;
                 align-items: start;
             }
+
             @media (min-width: 700px) {
                 .resources-grid {
                     grid-template-columns: repeat(2, minmax(0, 1fr));
                 }
             }
+
             @media (min-width: 900px) {
                 .service-area-tiles {
                     grid-template-columns: repeat(3, minmax(0, 1fr));
                 }
             }
+
             @media (min-width: 1100px) {
                 .resources-grid {
                     grid-template-columns: repeat(3, minmax(0, 1fr));
                 }
             }
+
             @media (min-width: 1500px) {
                 .resources-grid {
                     grid-template-columns: repeat(4, minmax(0, 1fr));
                 }
             }
+
             @media (min-width: 1900px) {
                 .resources-grid {
                     grid-template-columns: repeat(5, minmax(0, 1fr));
                 }
             }
+
             .svdp-badge {
                 display: inline-flex;
                 align-items: center;
@@ -402,6 +446,7 @@ class Monday_Resources_Shortcode {
                 letter-spacing: 0.02em;
                 line-height: 1.2;
             }
+
             .partner-divider {
                 grid-column: 1 / -1;
                 margin: 30px 0;
@@ -414,6 +459,7 @@ class Monday_Resources_Shortcode {
                 color: #0073aa;
                 background-color: #f8f9fa;
             }
+
             .resource-card {
                 border: 1px solid var(--resource-line);
                 border-left: 8px solid var(--svdp-blue);
@@ -427,18 +473,22 @@ class Monday_Resources_Shortcode {
                 overflow-wrap: break-word;
                 word-wrap: break-word;
             }
+
             .resource-card:hover {
                 box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
             }
+
             .resource-card.is-unavailable {
                 background: #f9fafb;
                 border-color: #9ca3af;
                 border-left-color: #6b7280;
             }
+
             .resource-card-inner,
             .card-inner {
                 padding: 28px;
             }
+
             .resource-status-row,
             .resource-badges {
                 display: flex;
@@ -446,6 +496,7 @@ class Monday_Resources_Shortcode {
                 gap: 10px;
                 margin-bottom: 16px;
             }
+
             .resource-unavailable-badge {
                 display: inline-flex;
                 align-items: center;
@@ -461,11 +512,13 @@ class Monday_Resources_Shortcode {
                 letter-spacing: 0.02em;
                 line-height: 1.2;
             }
+
             .resource-card-header {
                 border-bottom: 4px solid var(--svdp-blue);
                 padding-bottom: 18px;
                 margin-bottom: 22px;
             }
+
             .resource-organization {
                 margin: 0 0 8px;
                 padding: 0;
@@ -476,6 +529,7 @@ class Monday_Resources_Shortcode {
                 color: #1f2937;
                 font-weight: 800;
             }
+
             .resource-card h3,
             .program-name {
                 margin: 0;
@@ -486,12 +540,15 @@ class Monday_Resources_Shortcode {
                 color: var(--resource-ink);
                 font-weight: 900;
             }
+
             .resource-section {
                 margin-top: 28px;
             }
-            .resource-card-header + .resource-section {
+
+            .resource-card-header+.resource-section {
                 margin-top: 0;
             }
+
             .resource-section-heading {
                 margin: 0 0 14px;
                 padding-bottom: 8px;
@@ -500,11 +557,13 @@ class Monday_Resources_Shortcode {
                 color: #1f2937;
                 line-height: 1.2;
             }
+
             .resource-field-grid {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 14px;
             }
+
             .resource-field {
                 background: var(--resource-soft);
                 border: 1px solid var(--resource-line-soft);
@@ -513,11 +572,13 @@ class Monday_Resources_Shortcode {
                 min-height: 76px;
                 margin: 0;
             }
+
             .resource-field.resource-phone,
             .resource-field.resource-website {
                 border: 2px solid #b7d9e8;
                 background: #fbfdff;
             }
+
             .resource-field-label {
                 display: block;
                 margin-bottom: 6px;
@@ -528,6 +589,7 @@ class Monday_Resources_Shortcode {
                 text-transform: uppercase;
                 line-height: 1.25;
             }
+
             .resource-field-value {
                 color: var(--resource-ink);
                 font-size: 1.08rem;
@@ -536,11 +598,13 @@ class Monday_Resources_Shortcode {
                 overflow-wrap: break-word;
                 word-break: break-word;
             }
+
             .resource-phone .resource-field-value,
             .resource-address .resource-field-value {
                 font-size: 1.2rem;
                 font-weight: 750;
             }
+
             .resource-field-value a {
                 color: var(--svdp-blue-dark);
                 text-decoration: underline;
@@ -550,15 +614,18 @@ class Monday_Resources_Shortcode {
                 word-break: break-word;
                 overflow-wrap: break-word;
             }
+
             .resource-field-value a:hover,
             .resource-field-value a:focus-visible {
                 color: #003f5f;
                 outline: 3px solid var(--resource-focus);
                 outline-offset: 3px;
             }
+
             .resource-hours {
                 margin: 0;
             }
+
             .hours-special-flag {
                 display: inline-block;
                 padding: 8px 12px;
@@ -568,25 +635,31 @@ class Monday_Resources_Shortcode {
                 margin: 5px 0;
                 font-size: 0.95em;
             }
+
             .hours-24-7 {
                 background-color: #d4edda;
                 color: #155724;
             }
+
             .hours-closed {
                 background-color: #f8d7da;
                 color: #721c24;
             }
+
             .hours-breakdown {
                 line-height: 1.8;
             }
+
             .hours-section {
                 margin: 10px 0;
             }
+
             .hours-section strong {
                 display: block;
                 margin-bottom: 4px;
                 color: #444;
             }
+
             .hours-notes {
                 margin-top: 10px;
                 padding-top: 8px;
@@ -594,13 +667,16 @@ class Monday_Resources_Shortcode {
                 font-size: 0.9em;
                 color: #666;
             }
+
             .resource-details-hidden {
                 display: none;
                 margin-top: 24px;
             }
+
             .resource-details-hidden[aria-hidden="false"] {
                 display: block;
             }
+
             .resource-actions {
                 display: flex;
                 flex-wrap: wrap;
@@ -609,6 +685,7 @@ class Monday_Resources_Shortcode {
                 padding-top: 22px;
                 border-top: 2px solid var(--resource-line-soft);
             }
+
             .resource-toggle-button {
                 display: inline-flex;
                 align-items: center;
@@ -625,6 +702,7 @@ class Monday_Resources_Shortcode {
                 line-height: 1.2;
                 text-decoration: none;
             }
+
             .resource-inline-edit-toggle {
                 display: inline-flex;
                 align-items: center;
@@ -641,6 +719,7 @@ class Monday_Resources_Shortcode {
                 font-weight: 850;
                 line-height: 1.2;
             }
+
             .resource-inline-edit-panel {
                 display: none;
                 flex-basis: 100%;
@@ -650,18 +729,22 @@ class Monday_Resources_Shortcode {
                 border-radius: 8px;
                 background: #f9fbff;
             }
+
             .resource-inline-edit-panel.is-open {
                 display: block;
             }
+
             .inline-edit-row {
                 margin-bottom: 10px;
             }
+
             .inline-edit-row label {
                 display: block;
                 font-weight: 600;
                 margin-bottom: 4px;
                 color: #1f2933;
             }
+
             .inline-edit-row input[type="text"],
             .inline-edit-row input[type="url"],
             .inline-edit-row input[type="email"],
@@ -675,10 +758,12 @@ class Monday_Resources_Shortcode {
                 padding: 8px 10px;
                 font-size: 15px;
             }
+
             .inline-edit-row textarea {
                 min-height: 88px;
                 resize: vertical;
             }
+
             .inline-service-area-list {
                 max-height: 180px;
                 overflow-y: auto;
@@ -687,6 +772,7 @@ class Monday_Resources_Shortcode {
                 background: #fff;
                 padding: 8px;
             }
+
             .inline-service-area-option {
                 display: flex;
                 align-items: center;
@@ -694,17 +780,20 @@ class Monday_Resources_Shortcode {
                 margin: 4px 0;
                 font-size: 14px;
             }
+
             .inline-service-area-option input[type="checkbox"] {
                 width: auto;
                 min-height: 0;
                 margin: 0;
                 padding: 0;
             }
+
             .inline-edit-actions {
                 display: flex;
                 gap: 8px;
                 margin-top: 6px;
             }
+
             .inline-edit-actions button {
                 min-height: 40px;
                 border-radius: 6px;
@@ -713,26 +802,32 @@ class Monday_Resources_Shortcode {
                 padding: 8px 12px;
                 font-weight: 600;
             }
+
             .inline-edit-save {
                 background: #0073aa;
                 color: #fff;
             }
+
             .inline-edit-cancel {
                 background: #e5e7eb;
                 color: #111827;
             }
+
             .inline-edit-message {
                 margin-top: 8px;
                 font-size: 0.92rem;
                 min-height: 1.2em;
                 color: #1f2933;
             }
+
             .inline-edit-message.error {
                 color: #b91c1c;
             }
+
             .inline-edit-message.success {
                 color: #166534;
             }
+
             .resource-report-btn {
                 display: inline-flex;
                 align-items: center;
@@ -748,6 +843,7 @@ class Monday_Resources_Shortcode {
                 font-weight: 850;
                 line-height: 1.2;
             }
+
             .resource-toggle-button:hover,
             .resource-toggle-button:focus-visible,
             .resource-inline-edit-toggle:hover,
@@ -758,13 +854,16 @@ class Monday_Resources_Shortcode {
                 outline-offset: 3px;
                 background: #eaf6fb;
             }
+
             .resource-report-btn:hover,
             .resource-report-btn:focus-visible {
                 background: #fff4f4;
             }
+
             .resource-verification-status {
                 margin: 10px 0;
             }
+
             .verification-badge {
                 display: inline-flex;
                 align-items: center;
@@ -776,26 +875,31 @@ class Monday_Resources_Shortcode {
                 letter-spacing: 0.02em;
                 line-height: 1.2;
             }
+
             .verification-badge.fresh {
                 background-color: #eef8f0;
                 color: #22543d;
                 border: 2px solid #2f855a;
             }
+
             .verification-badge.aging {
                 background-color: #fff8e6;
                 color: #7c4a03;
                 border: 2px solid #b7791f;
             }
+
             .verification-badge.stale {
                 background-color: #f3f4f6;
                 color: #374151;
                 border: 2px solid #d1d5db;
             }
+
             .verification-badge.unverified {
                 background-color: #f3f4f6;
                 color: #374151;
                 border: 2px solid #d1d5db;
             }
+
             .no-results {
                 grid-column: 1 / -1;
                 text-align: center;
@@ -803,10 +907,12 @@ class Monday_Resources_Shortcode {
                 color: #666;
                 font-size: 1.1em;
             }
+
             .load-more-wrap {
                 margin-top: 20px;
                 text-align: center;
             }
+
             .load-more-btn {
                 min-height: 44px;
                 border: 2px solid #0073aa;
@@ -818,10 +924,12 @@ class Monday_Resources_Shortcode {
                 font-weight: 600;
                 cursor: pointer;
             }
+
             .load-more-btn[disabled] {
                 opacity: 0.6;
                 cursor: not-allowed;
             }
+
             .narrow-sheet {
                 display: none;
                 position: fixed;
@@ -833,9 +941,11 @@ class Monday_Resources_Shortcode {
                 height: 100%;
                 align-items: flex-end;
             }
+
             .narrow-sheet.is-open {
                 display: flex;
             }
+
             .narrow-sheet-panel {
                 background: #fff;
                 border-radius: 12px 12px 0 0;
@@ -844,17 +954,20 @@ class Monday_Resources_Shortcode {
                 overflow-y: auto;
                 padding: 16px;
             }
+
             .narrow-sheet-header {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 margin-bottom: 8px;
             }
+
             .narrow-sheet-title {
                 margin: 0;
                 font-size: 1.25rem;
                 color: #111827;
             }
+
             .sheet-close-btn {
                 min-height: 44px;
                 border: none;
@@ -863,15 +976,18 @@ class Monday_Resources_Shortcode {
                 font-size: 1rem;
                 cursor: pointer;
             }
+
             .sheet-section {
                 margin: 12px 0;
                 border-top: 1px solid #e5e7eb;
                 padding-top: 12px;
             }
+
             .sheet-section h4 {
                 margin: 0 0 8px;
                 color: #111827;
             }
+
             .sheet-search {
                 width: 100%;
                 min-height: 44px;
@@ -881,6 +997,7 @@ class Monday_Resources_Shortcode {
                 margin-bottom: 8px;
                 font-size: 16px;
             }
+
             .sheet-option-list {
                 display: grid;
                 gap: 6px;
@@ -888,6 +1005,7 @@ class Monday_Resources_Shortcode {
                 overflow-y: auto;
                 padding-right: 6px;
             }
+
             .sheet-option {
                 display: flex;
                 align-items: center;
@@ -897,11 +1015,13 @@ class Monday_Resources_Shortcode {
                 border-radius: 6px;
                 border: 1px solid #e5e7eb;
             }
+
             .sheet-option input {
                 width: 20px;
                 height: 20px;
                 margin: 0;
             }
+
             .sheet-provider-toggle {
                 width: 100%;
                 min-height: 44px;
@@ -914,18 +1034,22 @@ class Monday_Resources_Shortcode {
                 font-weight: 600;
                 cursor: pointer;
             }
+
             .sheet-provider-content {
                 margin-top: 8px;
                 display: none;
             }
+
             .sheet-provider-content.is-open {
                 display: block;
             }
+
             .sheet-actions {
                 display: flex;
                 gap: 8px;
                 margin-top: 14px;
             }
+
             .sheet-actions button {
                 flex: 1;
                 min-height: 44px;
@@ -934,54 +1058,67 @@ class Monday_Resources_Shortcode {
                 font-size: 1rem;
                 cursor: pointer;
             }
+
             .sheet-clear-btn {
                 background: #e5e7eb;
                 color: #111827;
             }
+
             .sheet-apply-btn {
                 background: #0073aa;
                 color: #fff;
             }
+
             .selection-warning {
                 margin-top: 6px;
                 color: #b45309;
                 font-size: 0.95rem;
                 display: none;
             }
+
             .selection-warning.is-visible {
                 display: block;
             }
+
             @media (max-width: 768px) {
                 .resources-container {
                     padding: 0 12px;
                     font-size: 17px;
                 }
+
                 .resources-grid {
                     gap: 10px;
                 }
+
                 .resources-search {
                     padding: 14px;
                     margin: 18px 0 14px;
                 }
+
                 .resources-search input {
                     min-height: 52px;
                     font-size: 1rem;
                 }
+
                 .resource-card-inner,
                 .card-inner {
                     padding: 20px;
                 }
+
                 .resource-field-grid {
                     grid-template-columns: 1fr;
                 }
+
                 .resource-actions {
                     flex-direction: column;
                 }
+
                 .resource-toggle-button,
                 .resource-inline-edit-toggle,
                 .resource-report-btn {
                     width: 100%;
                 }
+
                 .snapshot-action-buttons {
                     grid-template-columns: 1fr;
                 }
@@ -989,9 +1126,7 @@ class Monday_Resources_Shortcode {
         </style>
 
         <div class="resources-container" id="svdp-resources-directory" data-prefilters="<?php echo esc_attr(wp_json_encode($prefilters)); ?>" data-initial-facets="<?php echo esc_attr(wp_json_encode($initial_facets)); ?>">
-            <h2 class="directory-title">Find Help For Someone</h2>
-
-            <button class="submit-resource-btn" onclick="openSubmitResourceModal()">Submit a New Resource</button>
+            <h2 class="directory-title">Community Resource Database</h2>
 
             <p class="service-area-instructions" id="service-area-instructions">
                 Select one or more categories to filter the results.
@@ -1018,8 +1153,11 @@ class Monday_Resources_Shortcode {
                 Showing <span id="visible-count"><?php echo esc_html((string) min(self::DEFAULT_PER_PAGE, $total_count)); ?></span> of <span id="total-count"><?php echo esc_html((string) $total_count); ?></span> resources
             </div>
 
+            <button class="submit-resource-btn" onclick="openSubmitResourceModal()">Submit a New Resource</button>
+
             <div class="resources-grid" id="resources-grid">
-                <?php echo self::render_resources_grid_html($items, 0, array('allow_inline_edit' => $allow_inline_edit)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <?php echo self::render_resources_grid_html($items, 0, array('allow_inline_edit' => $allow_inline_edit)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                ?>
             </div>
 
             <div class="load-more-wrap">
@@ -1161,7 +1299,8 @@ class Monday_Resources_Shortcode {
      * @param array $options
      * @return string
      */
-    public static function render_resources_grid_html($items, $render_offset = 0, $options = array()) {
+    public static function render_resources_grid_html($items, $render_offset = 0, $options = array())
+    {
         $always_visible = self::get_always_visible_fields();
         $hidden_details = self::get_hidden_details_fields();
         $options = wp_parse_args($options, array(
@@ -1185,7 +1324,7 @@ class Monday_Resources_Shortcode {
             $is_svdp = !empty($item['is_svdp']) && (int) $item['is_svdp'] === 1;
 
             if ($previous_was_svdp && !$is_svdp): ?>
-                <div class="partner-divider">Partner Resources</div>
+                <div class="partner-divider">Community Resources</div>
             <?php
             endif;
             $previous_was_svdp = $is_svdp;
@@ -1228,21 +1367,22 @@ class Monday_Resources_Shortcode {
                             <span class="svdp-badge resource-badge">SVdP Resource</span>
                         <?php endif; ?>
 
-                    <?php if ($status === 'fresh' && $verified_date): ?>
-                        <span class="verification-badge fresh">&#10003; Verified <?php echo esc_html($relative_time); ?> ago</span>
-                    <?php elseif ($status === 'aging' && $verified_date): ?>
-                        <span class="verification-badge aging">&#9888; Last verified <?php echo esc_html($relative_time); ?> ago</span>
-                    <?php elseif ($status === 'stale' && $verified_date): ?>
-                        <span class="verification-badge stale">&#9888; Information may be outdated (verified <?php echo esc_html($relative_time); ?> ago)</span>
-                    <?php else: ?>
-                        <span class="verification-badge unverified">Not yet verified</span>
-                    <?php endif; ?>
+                        <?php if ($status === 'fresh' && $verified_date): ?>
+                            <span class="verification-badge fresh">&#10003; Verified <?php echo esc_html($relative_time); ?> ago</span>
+                        <?php elseif ($status === 'aging' && $verified_date): ?>
+                            <span class="verification-badge aging">&#9888; Last verified <?php echo esc_html($relative_time); ?> ago</span>
+                        <?php elseif ($status === 'stale' && $verified_date): ?>
+                            <span class="verification-badge stale">&#9888; Information may be outdated (verified <?php echo esc_html($relative_time); ?> ago)</span>
+                        <?php else: ?>
+                            <span class="verification-badge unverified">Not yet verified</span>
+                        <?php endif; ?>
                     </div>
 
                     <header class="resource-card-header card-header">
                         <?php if (!empty($item['organization'])): ?>
                             <?php $org_value = $is_unavailable ? esc_html((string) $item['organization']) : Resources_Manager::format_column_value($item['organization']); ?>
-                            <p class="resource-organization organization-name"><?php echo $org_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+                            <p class="resource-organization organization-name"><?php echo $org_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                                                ?></p>
                         <?php endif; ?>
 
                         <h3 class="program-name"><?php echo esc_html($item['resource_name']); ?></h3>
@@ -1267,7 +1407,8 @@ class Monday_Resources_Shortcode {
                                 <div class="<?php echo esc_attr($field_classes); ?>">
                                     <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
                                     <span class="resource-field-value">
-                                        <?php echo $formatted_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                        <?php echo $formatted_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                        ?>
                                         <?php if ($field_name === 'phone' && !empty($item['phone_extension'])): ?>
                                             <span style="font-style: italic; font-size: 0.8em; white-space: nowrap;">ext <?php echo esc_html($item['phone_extension']); ?></span>
                                         <?php endif; ?>
@@ -1297,76 +1438,79 @@ class Monday_Resources_Shortcode {
                                 <h4 class="resource-section-heading"><?php echo esc_html($section['label']); ?></h4>
                                 <div class="resource-field-grid single">
 
-                            <?php foreach ($section['fields'] as $field_name => $label): ?>
-                                <?php
-                                if ($field_name === 'organization') {
-                                    continue;
-                                }
+                                    <?php foreach ($section['fields'] as $field_name => $label): ?>
+                                        <?php
+                                        if ($field_name === 'organization') {
+                                            continue;
+                                        }
 
-                                if ($field_name === 'hours_of_operation') {
-                                    $hours_data = Resource_Hours_Manager::get_hours($item['id']);
-                                    if ($hours_data) {
+                                        if ($field_name === 'hours_of_operation') {
+                                            $hours_data = Resource_Hours_Manager::get_hours($item['id']);
+                                            if ($hours_data) {
                                         ?>
-                                        <div class="<?php echo esc_attr(self::get_resource_field_classes($field_name) . ' resource-hours'); ?>">
-                                            <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
-                                            <div class="resource-field-value">
-                                                <?php if (!empty($hours_data['flags']['is_24_7'])): ?>
-                                                    <div class="hours-special-flag hours-24-7">Open 24/7</div>
-                                                <?php elseif (!empty($hours_data['flags']['is_by_appointment'])): ?>
-                                                    <div class="hours-special-flag">By Appointment Only</div>
-                                                <?php elseif (!empty($hours_data['flags']['is_call_for_availability'])): ?>
-                                                    <div class="hours-special-flag">Call for Availability</div>
-                                                <?php elseif (!empty($hours_data['flags']['is_currently_closed'])): ?>
-                                                    <div class="hours-special-flag hours-closed">Currently Closed</div>
-                                                <?php else: ?>
-                                                    <div class="hours-breakdown">
-                                                        <?php if (!empty($hours_data['office_hours'])): ?>
-                                                            <div class="hours-section">
-                                                                <strong>Office Hours:</strong>
-                                                                <?php echo Resource_Hours_Manager::format_hours_display($hours_data['office_hours'], 'compact'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        <?php if (!empty($hours_data['service_hours'])): ?>
-                                                            <div class="hours-section">
-                                                                <strong>Service Hours:</strong>
-                                                                <?php echo Resource_Hours_Manager::format_hours_display($hours_data['service_hours'], 'compact'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                                <div class="<?php echo esc_attr(self::get_resource_field_classes($field_name) . ' resource-hours'); ?>">
+                                                    <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
+                                                    <div class="resource-field-value">
+                                                        <?php if (!empty($hours_data['flags']['is_24_7'])): ?>
+                                                            <div class="hours-special-flag hours-24-7">Open 24/7</div>
+                                                        <?php elseif (!empty($hours_data['flags']['is_by_appointment'])): ?>
+                                                            <div class="hours-special-flag">By Appointment Only</div>
+                                                        <?php elseif (!empty($hours_data['flags']['is_call_for_availability'])): ?>
+                                                            <div class="hours-special-flag">Call for Availability</div>
+                                                        <?php elseif (!empty($hours_data['flags']['is_currently_closed'])): ?>
+                                                            <div class="hours-special-flag hours-closed">Currently Closed</div>
+                                                        <?php else: ?>
+                                                            <div class="hours-breakdown">
+                                                                <?php if (!empty($hours_data['office_hours'])): ?>
+                                                                    <div class="hours-section">
+                                                                        <strong>Office Hours:</strong>
+                                                                        <?php echo Resource_Hours_Manager::format_hours_display($hours_data['office_hours'], 'compact'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                                        ?>
+                                                                    </div>
+                                                                <?php endif; ?>
+                                                                <?php if (!empty($hours_data['service_hours'])): ?>
+                                                                    <div class="hours-section">
+                                                                        <strong>Service Hours:</strong>
+                                                                        <?php echo Resource_Hours_Manager::format_hours_display($hours_data['service_hours'], 'compact'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                                        ?>
+                                                                    </div>
+                                                                <?php endif; ?>
                                                             </div>
                                                         <?php endif; ?>
                                                     </div>
-                                                <?php endif; ?>
-                                            </div>
-                                        </div>
+                                                </div>
+                                            <?php
+                                            } elseif (!empty($item[$field_name])) {
+                                            ?>
+                                                <div class="<?php echo esc_attr(self::get_resource_field_classes($field_name)); ?>">
+                                                    <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
+                                                    <span class="resource-field-value"><?php echo esc_html($item[$field_name]); ?></span>
+                                                </div>
                                         <?php
-                                    } elseif (!empty($item[$field_name])) {
+                                            }
+                                            continue;
+                                        }
+
+                                        $display_value = self::get_field_value_for_display($item, $field_name);
+                                        if ($display_value === '') {
+                                            continue;
+                                        }
+
+                                        if (in_array($field_name, array('documents_required', 'other_eligibility'), true)) {
+                                            $formatted_value = Resources_Manager::format_as_list($display_value);
+                                        } else {
+                                            $formatted_value = Resources_Manager::format_column_value($display_value);
+                                        }
+                                        if ($is_unavailable) {
+                                            $formatted_value = self::strip_links($formatted_value);
+                                        }
                                         ?>
                                         <div class="<?php echo esc_attr(self::get_resource_field_classes($field_name)); ?>">
                                             <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
-                                            <span class="resource-field-value"><?php echo esc_html($item[$field_name]); ?></span>
+                                            <div class="resource-field-value"><?php echo $formatted_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                                                                                ?></div>
                                         </div>
-                                        <?php
-                                    }
-                                    continue;
-                                }
-
-                                $display_value = self::get_field_value_for_display($item, $field_name);
-                                if ($display_value === '') {
-                                    continue;
-                                }
-
-                                if (in_array($field_name, array('documents_required', 'other_eligibility'), true)) {
-                                    $formatted_value = Resources_Manager::format_as_list($display_value);
-                                } else {
-                                    $formatted_value = Resources_Manager::format_column_value($display_value);
-                                }
-                                if ($is_unavailable) {
-                                    $formatted_value = self::strip_links($formatted_value);
-                                }
-                                ?>
-                                <div class="<?php echo esc_attr(self::get_resource_field_classes($field_name)); ?>">
-                                    <span class="resource-field-label"><?php echo esc_html($label); ?>:</span>
-                                    <div class="resource-field-value"><?php echo $formatted_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-                                </div>
-                            <?php endforeach; ?>
+                                    <?php endforeach; ?>
                                 </div>
                             </section>
                         <?php endforeach; ?>
@@ -1382,77 +1526,77 @@ class Monday_Resources_Shortcode {
                             Show Full Details
                         </button>
                         <?php if ($allow_inline_edit): ?>
-                        <button
-                            type="button"
-                            class="resource-inline-edit-toggle"
-                            data-target-id="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>"
-                            aria-expanded="false"
-                            aria-controls="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>">
-                            Inline Edit
-                        </button>
-                        <div
-                            class="resource-inline-edit-panel"
-                            id="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>"
-                            data-resource-id="<?php echo esc_attr((string) $resource_id); ?>"
-                            aria-hidden="true">
-                            <div class="inline-edit-row">
-                                <label>Resource Name</label>
-                                <input type="text" class="inline-edit-resource-name" value="<?php echo esc_attr(isset($item['resource_name']) ? (string) $item['resource_name'] : ''); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Organization</label>
-                                <input type="text" class="inline-edit-organization" list="resource-inline-org-suggestions" autocomplete="off" value="<?php echo esc_attr(isset($item['organization']) ? (string) $item['organization'] : ''); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Service Areas</label>
-                                <div class="inline-service-area-list">
-                                    <?php foreach ($inline_service_area_terms as $slug => $label): ?>
-                                        <label class="inline-service-area-option">
-                                            <input
-                                                type="checkbox"
-                                                class="inline-edit-service-area"
-                                                value="<?php echo esc_attr($slug); ?>"
-                                                <?php checked(in_array($slug, $service_area_slugs, true)); ?>>
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
+                            <button
+                                type="button"
+                                class="resource-inline-edit-toggle"
+                                data-target-id="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>"
+                                aria-expanded="false"
+                                aria-controls="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>">
+                                Inline Edit
+                            </button>
+                            <div
+                                class="resource-inline-edit-panel"
+                                id="inline-edit-panel-<?php echo esc_attr((string) $render_index); ?>"
+                                data-resource-id="<?php echo esc_attr((string) $resource_id); ?>"
+                                aria-hidden="true">
+                                <div class="inline-edit-row">
+                                    <label>Resource Name</label>
+                                    <input type="text" class="inline-edit-resource-name" value="<?php echo esc_attr(isset($item['resource_name']) ? (string) $item['resource_name'] : ''); ?>">
                                 </div>
+                                <div class="inline-edit-row">
+                                    <label>Organization</label>
+                                    <input type="text" class="inline-edit-organization" list="resource-inline-org-suggestions" autocomplete="off" value="<?php echo esc_attr(isset($item['organization']) ? (string) $item['organization'] : ''); ?>">
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Service Areas</label>
+                                    <div class="inline-service-area-list">
+                                        <?php foreach ($inline_service_area_terms as $slug => $label): ?>
+                                            <label class="inline-service-area-option">
+                                                <input
+                                                    type="checkbox"
+                                                    class="inline-edit-service-area"
+                                                    value="<?php echo esc_attr($slug); ?>"
+                                                    <?php checked(in_array($slug, $service_area_slugs, true)); ?>>
+                                                <span><?php echo esc_html($label); ?></span>
+                                            </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Services Offered (comma-separated labels)</label>
+                                    <input type="text" class="inline-edit-services-offered" value="<?php echo esc_attr($services_offered_input); ?>">
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>System Type</label>
+                                    <select class="inline-edit-provider-type">
+                                        <option value="">Any System Type</option>
+                                        <?php foreach ($inline_provider_type_terms as $slug => $label): ?>
+                                            <option value="<?php echo esc_attr($slug); ?>" <?php selected($slug, $provider_type_slug); ?>><?php echo esc_html($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Phone</label>
+                                    <input type="text" class="inline-edit-phone" value="<?php echo esc_attr(isset($item['phone']) ? (string) $item['phone'] : ''); ?>">
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Email</label>
+                                    <input type="text" class="inline-edit-email" value="<?php echo esc_attr(isset($item['email']) ? (string) $item['email'] : ''); ?>">
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Website</label>
+                                    <input type="text" class="inline-edit-website" value="<?php echo esc_attr(isset($item['website']) ? (string) $item['website'] : ''); ?>">
+                                </div>
+                                <div class="inline-edit-row">
+                                    <label>Notes & Tips</label>
+                                    <textarea class="inline-edit-notes-and-tips"><?php echo esc_textarea(isset($item['notes_and_tips']) ? (string) $item['notes_and_tips'] : ''); ?></textarea>
+                                </div>
+                                <div class="inline-edit-actions">
+                                    <button type="button" class="inline-edit-save">Save Changes</button>
+                                    <button type="button" class="inline-edit-cancel">Cancel</button>
+                                </div>
+                                <div class="inline-edit-message" aria-live="polite"></div>
                             </div>
-                            <div class="inline-edit-row">
-                                <label>Services Offered (comma-separated labels)</label>
-                                <input type="text" class="inline-edit-services-offered" value="<?php echo esc_attr($services_offered_input); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>System Type</label>
-                                <select class="inline-edit-provider-type">
-                                    <option value="">Any System Type</option>
-                                    <?php foreach ($inline_provider_type_terms as $slug => $label): ?>
-                                        <option value="<?php echo esc_attr($slug); ?>" <?php selected($slug, $provider_type_slug); ?>><?php echo esc_html($label); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Phone</label>
-                                <input type="text" class="inline-edit-phone" value="<?php echo esc_attr(isset($item['phone']) ? (string) $item['phone'] : ''); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Email</label>
-                                <input type="text" class="inline-edit-email" value="<?php echo esc_attr(isset($item['email']) ? (string) $item['email'] : ''); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Website</label>
-                                <input type="text" class="inline-edit-website" value="<?php echo esc_attr(isset($item['website']) ? (string) $item['website'] : ''); ?>">
-                            </div>
-                            <div class="inline-edit-row">
-                                <label>Notes & Tips</label>
-                                <textarea class="inline-edit-notes-and-tips"><?php echo esc_textarea(isset($item['notes_and_tips']) ? (string) $item['notes_and_tips'] : ''); ?></textarea>
-                            </div>
-                            <div class="inline-edit-actions">
-                                <button type="button" class="inline-edit-save">Save Changes</button>
-                                <button type="button" class="inline-edit-cancel">Cancel</button>
-                            </div>
-                            <div class="inline-edit-message" aria-live="polite"></div>
-                        </div>
                         <?php endif; ?>
                         <?php if (!$is_shared_snapshot): ?>
                             <button class="resource-report-btn" onclick="openReportModal('<?php echo esc_js($item['resource_name']); ?>', <?php echo esc_attr((string) $render_index); ?>)">
@@ -1462,7 +1606,7 @@ class Monday_Resources_Shortcode {
                     </div>
                 </div>
             </div>
-        <?php endforeach;
+<?php endforeach;
 
         return ob_get_clean();
     }
@@ -1472,7 +1616,8 @@ class Monday_Resources_Shortcode {
      *
      * @return void
      */
-    public function filter_resources_ajax() {
+    public function filter_resources_ajax()
+    {
         check_ajax_referer('monday_resources_nonce', 'nonce');
 
         $service_area = array();
@@ -1571,7 +1716,8 @@ class Monday_Resources_Shortcode {
      * @param array $atts
      * @return array
      */
-    private function build_prefilters_from_shortcode($atts) {
+    private function build_prefilters_from_shortcode($atts)
+    {
         $filters = array();
 
         if (!empty($atts['geography'])) {
@@ -1598,7 +1744,8 @@ class Monday_Resources_Shortcode {
      *
      * @return bool
      */
-    private static function current_user_can_inline_edit() {
+    private static function current_user_can_inline_edit()
+    {
         $manage_cap = function_exists('monday_resources_get_manage_capability')
             ? monday_resources_get_manage_capability()
             : 'manage_options';
@@ -1611,7 +1758,8 @@ class Monday_Resources_Shortcode {
      *
      * @return array
      */
-    private static function get_always_visible_fields() {
+    private static function get_always_visible_fields()
+    {
         return array(
             'service_area' => 'Service Areas',
             'phone' => 'Phone',
@@ -1624,7 +1772,8 @@ class Monday_Resources_Shortcode {
      *
      * @return array
      */
-    private static function get_hidden_details_fields() {
+    private static function get_hidden_details_fields()
+    {
         return array(
             'contact_info' => array(
                 'label' => 'Contact Information',
@@ -1679,7 +1828,8 @@ class Monday_Resources_Shortcode {
      * @param string $html
      * @return string
      */
-    private static function strip_links($html) {
+    private static function strip_links($html)
+    {
         $html = (string) $html;
         if ($html === '') {
             return '';
@@ -1695,7 +1845,8 @@ class Monday_Resources_Shortcode {
      * @param string $field_name
      * @return string
      */
-    private static function get_resource_field_classes($field_name) {
+    private static function get_resource_field_classes($field_name)
+    {
         $slug = sanitize_html_class(str_replace('_', '-', (string) $field_name));
         $classes = array('resource-field');
 
@@ -1718,7 +1869,8 @@ class Monday_Resources_Shortcode {
      * @param string $field_name
      * @return string
      */
-    private static function get_field_value_for_display($item, $field_name) {
+    private static function get_field_value_for_display($item, $field_name)
+    {
         switch ($field_name) {
             case 'service_area':
                 $labels = self::get_service_area_labels_for_display($item);
@@ -1742,7 +1894,8 @@ class Monday_Resources_Shortcode {
      * @param array $item
      * @return string[]
      */
-    private static function get_service_area_labels_for_display($item) {
+    private static function get_service_area_labels_for_display($item)
+    {
         $labels = Resource_Taxonomy::get_service_area_labels_from_pipe(isset($item['service_area']) ? $item['service_area'] : '');
         if (!empty($labels)) {
             return $labels;
@@ -1762,7 +1915,8 @@ class Monday_Resources_Shortcode {
      * @param array $item
      * @return string[]
      */
-    private static function get_services_offered_labels_for_display($item) {
+    private static function get_services_offered_labels_for_display($item)
+    {
         $labels = Resource_Taxonomy::get_services_offered_labels_from_pipe(isset($item['services_offered']) ? $item['services_offered'] : '');
         if (!empty($labels)) {
             return $labels;
@@ -1783,7 +1937,8 @@ class Monday_Resources_Shortcode {
      * @param array $term_map
      * @return string[]
      */
-    private static function map_legacy_taxonomy_labels($value, $term_map) {
+    private static function map_legacy_taxonomy_labels($value, $term_map)
+    {
         $value = trim((string) $value);
         if ($value === '') {
             return array();
@@ -1822,7 +1977,8 @@ class Monday_Resources_Shortcode {
      * @param string $token
      * @return string
      */
-    private static function humanize_label_token($token) {
+    private static function humanize_label_token($token)
+    {
         $token = trim((string) $token);
         if ($token === '') {
             return '';
@@ -1846,7 +2002,8 @@ class Monday_Resources_Shortcode {
      * @param int $max_visible
      * @return string
      */
-    private static function summarize_labels($labels, $max_visible = 3) {
+    private static function summarize_labels($labels, $max_visible = 3)
+    {
         if (!is_array($labels) || empty($labels)) {
             return '';
         }
