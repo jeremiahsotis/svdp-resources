@@ -145,6 +145,7 @@ class Monday_Resources_Shortcode
                 --resource-line: #cfd8e3;
                 --resource-line-soft: #e5edf5;
                 --resource-focus: #f7c948;
+                --resource-card-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
                 max-width: 1200px;
                 width: 100%;
                 margin: 0 auto;
@@ -155,6 +156,7 @@ class Monday_Resources_Shortcode
                 font-size: 18px;
                 line-height: 1.45;
                 color: var(--resource-ink);
+                font-family: var(--resource-card-font);
             }
 
             .resources-container * {
@@ -460,22 +462,27 @@ class Monday_Resources_Shortcode
                 background-color: #f8f9fa;
             }
 
-            .resource-card {
-                border: 1px solid var(--resource-line);
-                border-left: 8px solid var(--svdp-blue);
-                border-radius: 18px;
-                background: #fff;
-                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            #svdp-resources-directory .resources-grid > .resource-card {
+                border: 1px solid #cbd5e1 !important;
+                border-left: 8px solid #0073aa !important;
+                border-radius: 18px !important;
+                background: #fff !important;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
                 transition: box-shadow 0.2s ease;
-                width: 100%;
-                max-width: 100%;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
                 overflow: hidden;
                 overflow-wrap: break-word;
                 word-wrap: break-word;
+                font-family: var(--resource-card-font) !important;
+                color: #0f172a !important;
+                line-height: 1.45 !important;
             }
 
-            .resource-card:hover {
-                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+            #svdp-resources-directory .resources-grid > .resource-card:hover {
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
             }
 
             .resource-card.is-unavailable {
@@ -484,9 +491,9 @@ class Monday_Resources_Shortcode
                 border-left-color: #6b7280;
             }
 
-            .resource-card-inner,
-            .card-inner {
-                padding: 28px;
+            #svdp-resources-directory .resource-card > .resource-card-inner {
+                padding: 24px !important;
+                margin: 0 !important;
             }
 
             .resource-status-row,
@@ -513,32 +520,41 @@ class Monday_Resources_Shortcode
                 line-height: 1.2;
             }
 
-            .resource-card-header {
-                border-bottom: 4px solid var(--svdp-blue);
-                padding-bottom: 18px;
-                margin-bottom: 22px;
+            #svdp-resources-directory .resource-card .resource-card-header {
+                border: 0 !important;
+                border-bottom: 4px solid #0073aa !important;
+                padding: 0 0 14px !important;
+                margin: 0 0 18px !important;
+                background: transparent !important;
             }
 
-            .resource-organization {
-                margin: 0 0 8px;
-                padding: 0;
-                border: 0;
-                font-style: normal;
-                font-size: clamp(1.55rem, 1.3rem + 0.7vw, 2rem);
-                line-height: 1.15;
-                color: #1f2937;
-                font-weight: 800;
+            #svdp-resources-directory .resource-card .resource-organization {
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+                font-family: var(--resource-card-font) !important;
+                font-style: normal !important;
+                font-size: clamp(1.55rem, 2.5vw, 2rem) !important;
+                line-height: 1.15 !important;
+                color: #1e293b !important;
+                font-weight: 750 !important;
+                letter-spacing: normal !important;
+                text-transform: none !important;
             }
 
-            .resource-card h3,
-            .program-name {
-                margin: 0;
-                padding: 0;
-                border: 0;
-                font-size: clamp(1.85rem, 1.5rem + 1vw, 2.55rem);
-                line-height: 1.08;
-                color: var(--resource-ink);
-                font-weight: 900;
+            #svdp-resources-directory .resource-card h3.program-name {
+                margin: 8px 0 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+                font-family: var(--resource-card-font) !important;
+                font-size: clamp(1.85rem, 3vw, 2.35rem) !important;
+                line-height: 1.12 !important;
+                color: #0f172a !important;
+                font-weight: 850 !important;
+                letter-spacing: -0.02em !important;
+                text-transform: none !important;
             }
 
             .resource-section {
@@ -558,51 +574,52 @@ class Monday_Resources_Shortcode
                 line-height: 1.2;
             }
 
-            .resource-field-grid {
+            #svdp-resources-directory .resource-card .resource-field-grid {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 14px;
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
             }
 
-            .resource-field {
-                background: var(--resource-soft);
-                border: 1px solid var(--resource-line-soft);
-                border-radius: 14px;
-                padding: 14px 16px;
-                min-height: 76px;
-                margin: 0;
+            #svdp-resources-directory .resource-card .resource-field {
+                background: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 14px !important;
+                padding: 14px 16px !important;
+                min-height: 0 !important;
+                margin: 0 !important;
             }
 
-            .resource-field.resource-phone,
-            .resource-field.resource-website {
-                border: 2px solid #b7d9e8;
-                background: #fbfdff;
+            #svdp-resources-directory .resource-card .resource-field.resource-phone,
+            #svdp-resources-directory .resource-card .resource-field.resource-website {
+                border: 1px solid #e2e8f0 !important;
+                background: #f8fafc !important;
             }
 
-            .resource-field-label {
+            #svdp-resources-directory .resource-card .resource-field-label {
                 display: block;
-                margin-bottom: 6px;
-                color: #374151;
-                font-size: 0.82rem;
-                font-weight: 900;
-                letter-spacing: 0.05em;
-                text-transform: uppercase;
-                line-height: 1.25;
+                margin: 0 0 5px !important;
+                color: #475569 !important;
+                font-family: var(--resource-card-font) !important;
+                font-size: 0.82rem !important;
+                font-weight: 850 !important;
+                letter-spacing: 0.055em !important;
+                text-transform: uppercase !important;
+                line-height: normal !important;
             }
 
-            .resource-field-value {
-                color: var(--resource-ink);
-                font-size: 1.08rem;
-                line-height: 1.4;
+            #svdp-resources-directory .resource-card .resource-field-value {
+                color: #0f172a !important;
+                font-family: var(--resource-card-font) !important;
+                font-size: 1.15rem !important;
+                line-height: 1.4 !important;
                 word-wrap: break-word;
                 overflow-wrap: break-word;
                 word-break: break-word;
             }
 
-            .resource-phone .resource-field-value,
-            .resource-address .resource-field-value {
-                font-size: 1.2rem;
-                font-weight: 750;
+            #svdp-resources-directory .resource-card .resource-phone .resource-field-value {
+                font-size: 1.25rem !important;
+                font-weight: 750 !important;
             }
 
             .resource-field-value a {
@@ -677,30 +694,33 @@ class Monday_Resources_Shortcode
                 display: block;
             }
 
-            .resource-actions {
+            #svdp-resources-directory .resource-card .resource-actions {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 12px;
-                margin-top: 30px;
-                padding-top: 22px;
-                border-top: 2px solid var(--resource-line-soft);
+                gap: 12px !important;
+                margin: 22px 0 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
             }
 
-            .resource-toggle-button {
+            #svdp-resources-directory .resource-card .resource-toggle-button {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                min-height: 52px;
-                padding: 12px 18px;
-                border-radius: 12px;
-                border: 2px solid var(--svdp-blue);
-                background: #fff;
-                color: var(--svdp-blue-dark);
+                min-height: 48px !important;
+                padding: 10px 16px !important;
+                border-radius: 12px !important;
+                border: 2px solid #0073aa !important;
+                background: #0073aa !important;
+                color: #fff !important;
                 cursor: pointer;
-                font-size: 1rem;
-                font-weight: 850;
-                line-height: 1.2;
-                text-decoration: none;
+                font-family: var(--resource-card-font) !important;
+                font-size: 1rem !important;
+                font-weight: 800 !important;
+                line-height: normal !important;
+                text-decoration: none !important;
+                text-transform: none !important;
+                box-shadow: none !important;
             }
 
             .resource-inline-edit-toggle {
@@ -828,36 +848,44 @@ class Monday_Resources_Shortcode
                 color: #166534;
             }
 
-            .resource-report-btn {
+            #svdp-resources-directory .resource-card .resource-report-btn {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                min-height: 52px;
-                padding: 12px 18px;
-                border-radius: 12px;
-                border: 2px solid #9b2c2c;
-                background: #fff;
-                color: #7f1d1d;
+                min-height: 48px !important;
+                padding: 10px 16px !important;
+                border-radius: 12px !important;
+                border: 2px solid #0073aa !important;
+                background: #fff !important;
+                color: #005f8f !important;
                 cursor: pointer;
-                font-size: 1rem;
-                font-weight: 850;
-                line-height: 1.2;
+                font-family: var(--resource-card-font) !important;
+                font-size: 1rem !important;
+                font-weight: 800 !important;
+                line-height: normal !important;
+                text-decoration: none !important;
+                text-transform: none !important;
+                box-shadow: none !important;
             }
 
-            .resource-toggle-button:hover,
-            .resource-toggle-button:focus-visible,
+            #svdp-resources-directory .resource-card .resource-toggle-button:hover,
+            #svdp-resources-directory .resource-card .resource-toggle-button:focus-visible,
             .resource-inline-edit-toggle:hover,
             .resource-inline-edit-toggle:focus-visible,
-            .resource-report-btn:hover,
-            .resource-report-btn:focus-visible {
-                outline: 4px solid var(--resource-focus);
-                outline-offset: 3px;
-                background: #eaf6fb;
+            #svdp-resources-directory .resource-card .resource-report-btn:hover,
+            #svdp-resources-directory .resource-card .resource-report-btn:focus-visible {
+                outline: 3px solid #f7c948 !important;
+                outline-offset: 3px !important;
             }
 
-            .resource-report-btn:hover,
-            .resource-report-btn:focus-visible {
-                background: #fff4f4;
+            #svdp-resources-directory .resource-card .resource-toggle-button:hover,
+            #svdp-resources-directory .resource-card .resource-toggle-button:focus-visible {
+                background: #005f8f !important;
+            }
+
+            #svdp-resources-directory .resource-card .resource-report-btn:hover,
+            #svdp-resources-directory .resource-card .resource-report-btn:focus-visible {
+                background: #eaf6fb !important;
             }
 
             .resource-verification-status {
