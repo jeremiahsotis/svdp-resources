@@ -819,6 +819,10 @@ class Resource_Snapshot_Manager {
                 .verification-badge.stale, .verification-badge.unverified { background: #f3f4f6; color: #374151; border: 2px solid #d1d5db; }
                 body.is-print .snapshot-actions { display: none; }
                 body.is-print { background: #fff; }
+                @media (min-width: 769px) {
+                    .resource-organization, .organization-name { font-size: clamp(1.3175rem, 2.125vw, 1.7rem); }
+                    .resource-card h3, .program-name { font-size: clamp(1.5725rem, 2.55vw, 1.9975rem); }
+                }
                 @media (min-width: 900px) { .resources-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
                 @media (max-width: 640px) { .snapshot-wrap { font-size: 17px; padding: 18px 12px 32px; } .resource-card-inner, .card-inner { padding: 20px; } .resource-field-grid { grid-template-columns: 1fr; } .resource-actions { flex-direction: column; } .resource-toggle-button, .snapshot-action-btn { width: 100%; } }
             </style>';

@@ -557,6 +557,16 @@ class Monday_Resources_Shortcode
                 text-transform: none !important;
             }
 
+            @media (min-width: 769px) {
+                #svdp-resources-directory .resource-card .resource-organization {
+                    font-size: clamp(1.3175rem, 2.125vw, 1.7rem) !important;
+                }
+
+                #svdp-resources-directory .resource-card h3.program-name {
+                    font-size: clamp(1.5725rem, 2.55vw, 1.9975rem) !important;
+                }
+            }
+
             .resource-section {
                 margin-top: 28px;
             }
