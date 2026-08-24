@@ -6,6 +6,8 @@
 
 class Resources_Manager {
 
+    const PAGINATED_MAX_PER_PAGE = 100;
+
     /**
      * Get a single resource by ID
      */
@@ -62,24 +64,33 @@ class Resources_Manager {
     }
 
     /**
-     * Get all resources with optional filtering
+     * Get all resources with optional filtering.
+     *
+     * This is for admin/system workflows that need every matching resource.
+     * Paginated UI callers should use get_resources_paginated(), which has a page-size cap.
      */
     public static function get_all_resources($filters = array()) {
-        $result = self::get_resources_paginated(
-            array_merge(
-                $filters,
-                array(
-                    'page' => 1,
-                    'per_page' => 5000
-                )
-            )
-        );
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'resources';
 
-        return isset($result['items']) ? $result['items'] : array();
+        $all_filters = $filters;
+        unset($all_filters['page'], $all_filters['per_page']);
+
+        $where_values = array();
+        $where_clause = self::build_where_clause($all_filters, $where_values);
+
+        $sql = "SELECT * FROM $table_name WHERE $where_clause ORDER BY is_svdp DESC, resource_name ASC";
+        $query = !empty($where_values) ? $wpdb->prepare($sql, $where_values) : $sql;
+        $items = $wpdb->get_results($query, ARRAY_A);
+
+        return is_array($items) ? $items : array();
     }
 
     /**
      * Get paginated resources with total count.
+     *
+     * Page size is deliberately capped for frontend/AJAX UI safety. Use
+     * get_all_resources() for admin/system workflows that need every match.
      *
      * @param array $filters
      * @return array{items: array, total_count: int}
@@ -89,7 +100,7 @@ class Resources_Manager {
         $table_name = $wpdb->prefix . 'resources';
 
         $page = isset($filters['page']) ? max(1, (int) $filters['page']) : 1;
-        $per_page = isset($filters['per_page']) ? max(1, min(100, (int) $filters['per_page'])) : 25;
+        $per_page = isset($filters['per_page']) ? max(1, min(self::PAGINATED_MAX_PER_PAGE, (int) $filters['per_page'])) : 25;
         $offset = ($page - 1) * $per_page;
 
         $cache_key = self::build_paged_cache_key($filters, $page, $per_page);
@@ -257,9 +268,24 @@ class Resources_Manager {
                     'provider_type',
                     'primary_service_type',
                     'secondary_service_type',
+                    'phone',
+                    'phone_extension',
+                    'alternate_phone',
+                    'email',
+                    'website',
+                    'physical_address',
                     'target_population',
                     'what_they_provide',
                     'how_to_apply',
+                    'documents_required',
+                    'hours_of_operation',
+                    'income_requirements',
+                    'residency_requirements',
+                    'other_eligibility',
+                    'eligibility_notes',
+                    'geography',
+                    'counties_served',
+                    'wait_time',
                     'notes_and_tips'
                 );
                 $search_conditions = array();

@@ -526,16 +526,12 @@ class Monday_Resources_Admin {
         if ($service_area_filter) {
             $filters['service_area'] = $service_area_filter;
         }
+        if ($search) {
+            $filters['q'] = $search;
+        }
 
         $resources = Resources_Manager::get_all_resources($filters);
-
-        // Apply search if provided
-        if ($search) {
-            $resources = array_filter($resources, function($resource) use ($search) {
-                $searchable = strtolower(implode(' ', $resource));
-                return strpos($searchable, strtolower($search)) !== false;
-            });
-        }
+        $resource_count = count($resources);
 
         // Get canonical Service Area terms.
         $service_area_terms = $this->get_service_area_terms();
@@ -676,7 +672,7 @@ class Monday_Resources_Admin {
                         <input type="submit" class="button action" value="Apply">
                     </div>
                     <div class="tablenav-pages">
-                        <span class="displaying-num"><?php echo count($resources); ?> items</span>
+                        <span class="displaying-num"><?php echo esc_html((string) $resource_count); ?> items</span>
                     </div>
                 </div>
 
@@ -779,7 +775,7 @@ class Monday_Resources_Admin {
                         <h3 style="margin-top: 0;">1. Choose Resources to Export</h3>
                         <label style="display: block; margin: 10px 0;">
                             <input type="radio" name="export_scope" value="all" checked>
-                            <strong>Export All Resources</strong> (<?php echo count($resources); ?> total)
+                            <strong>Export All Resources</strong> (<?php echo esc_html((string) $stats['total']); ?> total active)
                         </label>
                         <label style="display: block; margin: 10px 0;">
                             <input type="radio" name="export_scope" value="selected">
@@ -789,7 +785,7 @@ class Monday_Resources_Admin {
                             <input type="radio" name="export_scope" value="filtered">
                             <strong>Export Current Filter Results</strong>
                             <?php if ($search || $status_filter || $service_area_filter): ?>
-                                (Active filters applied)
+                                (<?php echo esc_html((string) $resource_count); ?> matching)
                             <?php else: ?>
                                 (No filters active - same as Export All)
                             <?php endif; ?>
